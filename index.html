@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>About Me — Glass & Light</title>
+  <meta name="description" content="Glass & light themed personal site with animated background and overlay pages."/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      /* Light theme (default) */
+      --bg-1: 225 100% 98%;
+      --bg-2: 210 100% 96%;
+      --accent: 200 95% 45%;
+      --text: 222 22% 12%;
+      --muted: 222 12% 40%;
+      --glass-bg: 0 0% 100% / 50%;
+      --glass-brd: 210 40% 90% / 60%;
+      --radius: 22px;
+      --shadow: 0 10px 30px rgba(0,0,0,.10), 0 3px 6px rgba(0,0,0,.06);
+    }
+    /* Dark theme overrides */
+    [data-theme="dark"]{
+      --bg-1: 220 20% 8%;
+      --bg-2: 220 25% 12%;
+      --accent: 200 95% 55%;
+      --text: 0 0% 98%;
+      --muted: 220 12% 72%;
+      --glass-bg: 220 20% 14% / 60%;
+      --glass-brd: 220 20% 30% / 45%;
+      --shadow: 0 20px 40px rgba(0,0,0,.35), 0 8px 18px rgba(0,0,0,.25);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, 'Apple Color Emoji','Segoe UI Emoji';
+      color: hsl(var(--text));
+      overflow-x:hidden;
+      --mx: 50vw; /* mouse x */
+      --my: 50vh; /* mouse y */
+      --tiltX: 0deg;
+      --tiltY: 0deg;
+      background: radial-gradient(1200px 1200px at var(--mx) var(--my), hsla(200, 95%, 80%, .55), transparent 40%),
+                  linear-gradient(120deg, hsl(var(--bg-1)) 0%, hsl(var(--bg-2)) 100%);
+      transition: background 200ms ease-out;
+    }
+
+    /* subtle animated noise for depth */
+    .noise{
+      position: fixed; inset:0; pointer-events:none; opacity:.05; mix-blend-mode:overlay;
+      background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><filter id="n"><feTurbulence baseFrequency="0.65" numOctaves="2"/></filter><rect width="120" height="120" filter="url(%23n)" opacity=".7"/></svg>');
+      background-size:120px 120px; animation:noise 1.5s steps(2) infinite;
+    }
+    @keyframes noise{ to{ transform:translate3d(0,0,0) scale(1.01); } }
+
+    .container{ position:relative; min-height:100%; display:grid; place-items:center; padding: 48px 20px; }
+
+    .home{
+      width:min(100%, 950px);
+      padding: 48px 36px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, hsla(0,0%,100%,.55), hsla(0,0%,100%,.35));
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border:1px solid hsl(var(--glass-brd));
+      box-shadow: var(--shadow);
+      text-align:center;
+      transition: filter .35s ease, opacity .35s ease, transform .35s ease;
+      transform: perspective(800px) rotateX(var(--tiltX)) rotateY(var(--tiltY));
+    }
+    .home h1{ font-size: clamp(2.4rem, 6vw, 4rem); line-height:1.05; margin:0 0 14px; letter-spacing:-.02em; }
+    .home p{ font-size: clamp(1rem, 2.4vw, 1.25rem); color:hsl(var(--muted)); margin:0 auto 28px; max-width: 60ch; }
+
+    .cta{ display:flex; justify-content:center; gap:14px; flex-wrap:wrap; }
+    .btn{
+      --btn-bg: 0 0% 100% / 55%;
+      position:relative; isolation:isolate;
+      display:inline-flex; align-items:center; gap:8px; justify-content:center; cursor:pointer;
+      padding: 14px 18px; border-radius: 999px; border:1px solid hsl(var(--glass-brd));
+      background: linear-gradient(180deg, hsla(var(--btn-bg)), hsla(0,0%,100%,.35));
+      backdrop-filter: blur(10px) saturate(150%);
+      -webkit-backdrop-filter: blur(10px) saturate(150%);
+      box-shadow: 0 8px 20px rgba(0,0,0,.08);
+      font-weight: 600; letter-spacing:.01em; color:hsl(var(--text)); text-decoration:none;
+      transition: transform .18s ease, box-shadow .18s ease, background .2s ease;
+    }
+    .btn:hover{ transform: translateY(-2px); box-shadow: 0 14px 28px rgba(0,0,0,.12); }
+    .btn:active{ transform: translateY(0); box-shadow: 0 8px 18px rgba(0,0,0,.1); }
+    .btn.primary{ color:white; border-color: hsla(200,60%,60%,.6);
+      background: linear-gradient(180deg, hsl(200 95% 55% / .9), hsl(200 95% 45% / .9)); }
+
+    /* Overlays ("spawned" pages) */
+    .overlay-backdrop{
+      position: fixed; inset:0; display:none; place-items:center; padding: 40px 16px; z-index:20;
+      /* Soften the dim layer to avoid a harsh white band at the top */
+      background: radial-gradient(900px 700px at var(--mx) var(--my), rgba(170,200,255,.18), rgba(255,255,255,.35) 50%, rgba(255,255,255,.45) 70%),
+                  rgba(245, 248, 255, .45);
+      backdrop-filter: blur(10px) saturate(120%);
+      -webkit-backdrop-filter: blur(10px) saturate(120%);
+      transition: opacity .35s ease;
+      opacity:0;
+    }
+    .overlay-backdrop.active{ display:grid; opacity:1; }
+
+    .panel{
+      width:min(100%, 1000px);
+      max-height: min(88vh, 820px);
+      overflow:auto; padding: 24px; border-radius: calc(var(--radius) + 6px);
+      background: linear-gradient(135deg, hsla(0,0%,100%,.65), hsla(0,0%,100%,.4));
+      border: 1px solid hsl(var(--glass-brd)); box-shadow: var(--shadow);
+      transform: translateY(10px) scale(.98); opacity:0; transition: transform .35s ease, opacity .35s ease;
+    }
+    .overlay-backdrop.active .panel{ transform: translateY(0) scale(1); opacity:1; }
+
+    .panel .topbar{ display:flex; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:8px;
+      /* Remove negative margins to prevent overlapping white block */
+      background:linear-gradient(180deg, hsla(0,0%,100%,.55), hsla(0,0%,100%,.25));
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border:1px solid hsl(var(--glass-brd)); padding: 10px 12px; margin: 0 0 16px; border-radius: 14px; }
+
+    .close{ border:none; background: transparent; font-weight:700; font-size: 14px; padding:10px 14px; border-radius:10px; cursor:pointer; }
+    .close:hover{ background: rgba(0,0,0,.06); }
+
+    /* About content */
+    .about{
+      display:grid; grid-template-columns: minmax(140px, 180px) 1fr; gap: 24px; align-items:start; grid-auto-rows:min-content;
+    }
+    .avatar{ width: 180px; height: 180px; border-radius: 24px; overflow:hidden; border:1px solid hsl(var(--glass-brd)); box-shadow: var(--shadow); background: #e8eefc; position:relative; flex:none; }
+    .avatar img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .about p{ color: hsl(var(--muted)); line-height:1.7; }
+
+    /* Work grid */
+    .grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:18px; align-items:start; }
+    .card{
+      background: linear-gradient(135deg, hsla(0,0%,100%,.65), hsla(0,0%,100%,.45));
+      border:1px solid hsl(var(--glass-brd)); border-radius: 18px; padding:18px; box-shadow: var(--shadow);
+      display:flex; flex-direction:column; gap:10px; min-height: 200px;
+      transform: translateZ(0);
+      cursor: pointer;
+      transition: box-shadow .2s ease, transform .2s ease;
+    }
+    .card:hover{ box-shadow: 0 18px 30px rgba(0,0,0,.14); transform: translateY(-2px); }
+    .card.expanded{ grid-column: span 2; }
+    .card h3{ margin:2px 0 0; font-size: 1.05rem; letter-spacing:.01em; }
+    .card p{ margin:0; color:hsl(var(--muted)); font-size:.95rem; line-height:1.55; }
+    .details{ max-height:0; overflow:hidden; opacity:0; transition: max-height .35s ease, opacity .25s ease; }
+    .card.expanded .details{ opacity:1; }
+    .expander{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .chev{ transition: transform .25s ease; font-size: 1rem; opacity:.75; }
+    .card.expanded .chev{ transform: rotate(180deg); }
+    .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
+    .chip{ padding:6px 10px; border-radius:999px; font-size:.8rem; border:1px solid hsl(var(--glass-brd)); background: hsla(0,0%,100%,.55); }
+    .card .actions{ display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
+    .link{ text-decoration:none; font-weight:600; color: hsl(var(--accent)); }
+    .card h3{ margin:2px 0 0; font-size: 1.05rem; letter-spacing:.01em; }
+    .card p{ margin:0; color:hsl(var(--muted)); font-size:.95rem; line-height:1.55; }
+    .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
+    .chip{ padding:6px 10px; border-radius:999px; font-size:.8rem; border:1px solid hsl(var(--glass-brd)); background: hsla(0,0%,100%,.55); }
+    .card .actions{ display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
+    .link{ text-decoration:none; font-weight:600; color: hsl(var(--accent)); }
+
+    /* Blur/Dim effect when a panel is open */
+    body.panel-open .home{ filter: blur(8px) brightness(.86); opacity:.8; }
+
+    /* Footer */
+    footer{ position:fixed; inset:auto 0 8px 0; display:flex; justify-content:center; pointer-events:none; }
+    .foot{ pointer-events:auto; font-size:12px; padding: 8px 12px; border-radius: 12px; background: hsla(0,0%,100%,.55); border:1px solid hsl(var(--glass-brd)); backdrop-filter: blur(10px); }
+
+    /* Responsive */
+    @media (max-width: 720px){
+      .about{ grid-template-columns: 1fr; }
+      .avatar{ width:140px; height:140px; margin-bottom: 10px; }
+    }
+      .avatar{ width:120px; height:120px; }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      *{ animation:none !important; transition:none !important; }
+    }
+    /* Component-level dark styles */
+    [data-theme="dark"] body{ background: radial-gradient(1200px 1200px at var(--mx) var(--my), hsla(200, 95%, 30%, .45), transparent 40%), linear-gradient(120deg, hsl(var(--bg-1)) 0%, hsl(var(--bg-2)) 100%); }
+
+    [data-theme="dark"] .home,
+    [data-theme="dark"] .panel,
+    [data-theme="dark"] .card,
+    [data-theme="dark"] .foot,
+    [data-theme="dark"] .btn{
+      background: linear-gradient(135deg, hsla(220, 20%, 20%, .55), hsla(220, 20%, 14%, .35));
+      border-color: hsl(220 20% 30% / 50%);
+      color: hsl(var(--text));
+    }
+    [data-theme="dark"] .btn.primary{ color:white; border-color: hsla(200,60%,60%,.55); background: linear-gradient(180deg, hsl(200 95% 55% / .9), hsl(200 95% 45% / .9)); }
+    [data-theme="dark"] .chip{ background: hsla(220, 18%, 20%, .6); border-color: hsl(220 20% 30% / 50%); }
+    [data-theme="dark"] .overlay-backdrop{ background: radial-gradient(900px 700px at var(--mx) var(--my), rgba(80,120,200,.18), rgba(16,18,24,.55) 50%, rgba(16,18,24,.65) 70%), rgba(8,10,14,.55); }
+
+    /* Theme toggle button */
+    .theme-toggle{
+      position: fixed; top: 14px; right: 14px; z-index: 50;
+      padding: 10px 12px; border-radius: 999px; border:1px solid hsl(var(--glass-brd));
+      background: linear-gradient(180deg, hsla(0,0%,100%,.55), hsla(0,0%,100%,.35));
+      backdrop-filter: blur(10px) saturate(150%);
+      -webkit-backdrop-filter: blur(10px) saturate(150%);
+      box-shadow: 0 8px 20px rgba(0,0,0,.10);
+      cursor: pointer; font-size: 16px; line-height: 1; user-select: none;
+    }
+    [data-theme="dark"] .theme-toggle{ background: linear-gradient(180deg, hsla(220,20%,20%,.65), hsla(220,20%,14%,.45)); color: hsl(var(--text)); }
+      /* Dark theme topbar gradient override */
+    [data-theme="dark"] .panel .topbar{
+      background: linear-gradient(to right, #606c88, #3f4c6b);
+    }
+      /* Dark theme close button color */
+    [data-theme="dark"] .panel .topbar .close{ color:#fff; }
+    [data-theme="dark"] .panel .topbar .close:hover{ background: rgba(255,255,255,.10); }
+    [data-theme="dark"] .panel .topbar .close:focus-visible{ outline:2px solid rgba(255,255,255,.6); outline-offset:2px; border-radius:10px; }
+      /* Expanded card responsive rule */
+    @media (max-width: 720px){ .card.expanded{ grid-column: span 1; } }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">🌙</button>
+  <div class="noise" aria-hidden="true"></div>
+  <div class="container">
+    <main class="home" id="home" aria-labelledby="title">
+      <h1 id="title"><span style="background:linear-gradient(90deg,hsl(210 100% 55%),hsl(200 95% 45%));-webkit-background-clip:text;background-clip:text;color:transparent;">Varman Ratha
+</span></h1>
+      <p>
+Välkommen till min portfolio. Här presenterar jag mig själv och ett urval av projekt som speglar min tekniska kompetens och ingenjörsmässiga analysförmåga. Sidan innehåller exempel på analyser, beräkningar och designlösningar som jag har arbetat med under åren.
+      </p>
+      <div class="cta">
+        <a href="#about" class="btn" data-open="about">Om mig</a>
+        <a href="#work" class="btn primary" data-open="work">Arbete</a>
+      </div>
+    </main>
+  </div>
+
+  <!-- ABOUT OVERLAY -->
+  <section class="overlay-backdrop" id="about-overlay" role="dialog" aria-modal="true" aria-labelledby="about-title" aria-hidden="true">
+    <article class="panel">
+      <div class="topbar">
+        <h2 id="about-title" style="margin:0 8px;">Om mig</h2>
+        <button class="close" data-close>Stäng ✕</button>
+      </div>
+      <div class="about">
+        <figure class="avatar">
+          <!-- Replace src with your own portrait file, e.g., profile.jpg -->
+          <img src="assets/me.jpeg" alt="Portrait of Your Name"/>
+        </figure>
+        <div>
+          <p>
+Jag heter Varman Ratha och studerar mitt sista år på Byggteknik och Design vid KTH, med inriktning på konstruktion. Genom min utbildning har jag utvecklat en stark förståelse för strukturanalys, beräkningar och byggprocesser. Jag har arbetat med ämnen som Finite Element Methods (FEM), fukt- och värmerelaterade skador samt design av stålkonstruktioner och träbyggnader, vilket har gett mig en bred teknisk grund. Jag drivs av att lösa komplexa ingenjörsmässiga problem och att hitta effektiva, hållbara lösningar inom byggteknik.
+
+
+          </p>
+          <p>
+Utöver mina studier driver jag en enskild firma där jag har arbetat med e-handel och produktutveckling. Min senaste verksamhet fokuserar på att modifiera och bygga unika klockor. Denna erfarenhet har gett mig insikter i affärsutveckling, logistik och marknadsföring.
+
+
+          </p>          
+
+
+          <p>
+          Parallellt har jag ett stort intresse för programmering, vilket jag har lärt mig på egen hand. Jag har erfarenhet av att arbeta med C#, Python, HTML, CSS och Java, där jag har skapat egna projekt och applikationer. Min programmeringskunskap har inte bara gett mig verktyg för att analysera data och automatisera beräkningar, utan har också utvecklat mitt logiska tänkande. Att programmera har lärt mig att bryta ner problem i mindre, hanterbara delar, vilket har varit ovärderligt i mina ingenjörsstudier
+
+          </p>
+          <p>
+Jag kombinerar teknisk kompetens med entreprenörskap och en analytisk förmåga för att skapa lösningar som är både funktionella och hållbara. I framtiden vill jag fortsätta att utvecklas inom ingenjörs karriär, och bidra till innovativa och hållbara projekt som kan göra verklig skillnad i branschen.
+
+
+          </p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- WORK OVERLAY -->
+  <section class="overlay-backdrop" id="work-overlay" role="dialog" aria-modal="true" aria-labelledby="work-title" aria-hidden="true">
+    <article class="panel">
+      <div class="topbar">
+        <h2 id="work-title" style="margin:0 8px;">Utvalda Arbeten</h2>
+        <button class="close" data-close>Stäng ✕</button>
+      </div>
+      <div id="work-grid" class="grid" aria-live="polite"></div>
+    </article>
+  </section>
+
+  <footer>
+    <div class="foot">Made with ♡ — glass & light theme</div>
+  </footer>
+
+  <script>
+    // ===== Theme toggle (light/dark) =====
+    (function(){
+      const root = document.documentElement;
+      const toggleBtn = document.getElementById('themeToggle');
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      let theme = saved || (prefersDark ? 'dark' : 'light');
+      function apply(t){ root.setAttribute('data-theme', t); localStorage.setItem('theme', t); if(toggleBtn){ toggleBtn.textContent = t==='dark' ? '☀️' : '🌙'; toggleBtn.setAttribute('aria-label', t==='dark' ? 'Switch to light mode' : 'Switch to dark mode'); } }
+      apply(theme);
+      if(toggleBtn){ toggleBtn.addEventListener('click', ()=>{ theme = (theme==='dark') ? 'light' : 'dark'; apply(theme); }); }
+      // If the user hasn't chosen a theme manually, follow system changes
+      if(!saved && window.matchMedia){
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e)=>{ theme = e.matches ? 'dark' : 'light'; apply(theme); });
+      }
+    })();
+
+
+    // ===== Cursor-reactive background and subtle card tilt =====
+    const setMouseVars = (e) => {
+      const x = e.clientX || innerWidth / 2;
+      const y = e.clientY || innerHeight / 2;
+      const cx = (x / innerWidth) - .5;  // -0.5 to 0.5
+      const cy = (y / innerHeight) - .5;
+      document.body.style.setProperty('--mx', x + 'px');
+      document.body.style.setProperty('--my', y + 'px');
+      document.body.style.setProperty('--tiltY', (cx * 4) + 'deg');
+      document.body.style.setProperty('--tiltX', (-cy * 4) + 'deg');
+    };
+    window.addEventListener('mousemove', setMouseVars, { passive:true });
+    setMouseVars({ clientX: innerWidth/2, clientY: innerHeight/2 });
+
+    // ===== Overlay open/close logic with focus handling =====
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+    const overlays = {
+      about: $('#about-overlay'),
+      work: $('#work-overlay'),
+    };
+
+    function openPanel(name){
+      const el = overlays[name];
+      if(!el) return;
+      el.classList.add('active');
+      document.body.classList.add('panel-open');
+      el.setAttribute('aria-hidden','false');
+      // Focus the close button
+      const closeBtn = $('[data-close]', el);
+      closeBtn && closeBtn.focus();
+      if(name === 'work') renderWork();
+      // Update URL hash (optional)
+      history.replaceState(null, '', '#' + name);
+    }
+
+    function closePanels(){
+      Object.values(overlays).forEach(el => {
+        el.classList.remove('active');
+        el.setAttribute('aria-hidden','true');
+      });
+      document.body.classList.remove('panel-open');
+      history.replaceState(null, '', location.pathname);
+      $('#home')?.focus?.();
+    }
+
+    // open via buttons
+    $$('.btn[data-open]').forEach(btn => btn.addEventListener('click', e => {
+      e.preventDefault();
+      const name = btn.getAttribute('data-open');
+      openPanel(name);
+    }));
+
+    // close via Close buttons or clicking backdrop
+    $$('[data-close]').forEach(b => b.addEventListener('click', closePanels));
+    Object.values(overlays).forEach(el => el.addEventListener('click', (e)=>{ if(e.target === el) closePanels(); }));
+
+    // close with ESC
+    window.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closePanels(); });
+
+    // Open from hash on load (optional deep link)
+    const hash = location.hash.replace('#','');
+    if(overlays[hash]) openPanel(hash);
+
+    // ===== Work data & renderer =====
+    const projects = [
+      {
+        title: "MILJÖ- OCH ARBETSVETENSKAPVETENSKAP",
+        desc: "En studie av arbetsmiljö- och miljöfrågor i byggbranschen genom intervjuer och analys.",
+        details: "Projektet kartlade aktuella utmaningar som stress, psykosocial arbetsmiljö, jämställdhet, cirkulär ekonomi och materialval. Genom intervjuer med projektörer, producenter och förvaltare analyserades hur miljö- och arbetsmiljöarbete faktiskt implementeras. Resultatet sammanställdes i rapport och presentation med slutsatser om hur branschen arbetar mot hållbarhetsmål och förbättrad arbetsmiljö.",
+        skills: ["Intervjuer", "Hållbarhet", "Rapportskrivning"],
+        pdf: 'rapporter/MILJÖ.pdf'
+      },
+      {
+        title: "Projekt: Dimensionering av Betongbjälklag",
+        desc: "Dimensionering av betongbjälklag för tung industri med beräkning av böj- och tvärkraftskapacitet.",
+        details: "Bjälklaget vilar på fritt upplagda tvåstödsbalkar med konsoler i säkerhetsklass 3. Arbetet omfattade dimensionering av böjarmering, kontroll av tvärkraftskapacitet och behov av tvärkraftsarmering utifrån farligaste lastställning (egenvikt, nyttig last och materialegenskaper). Ritningar i AutoCAD togs fram med armeringsdetaljer och sektioner i skala 1:50 och 1:10.",
+        skills: ["Konstruktionsteknik", "Betongdimensionering", "Lastanalys", "AutoCAD"],
+        pdf: 'assets/Konstruktionsteknik_2_rapport.pdf'
+      },
+      {
+        title: "Projekt: Grundläggning – Platta och Pålgrundläggning",
+        desc: "Analys av plattgrundläggning och pålad grund med verifiering av bärighet och lastfördelning.",
+        details: "För plattgrundläggningen analyserades en 3×3 m bottenplatta för en källarpelare med hänsyn till jordparametrar, grundvatten och säkerhetsfaktorer. För den pålade grunden (9×9 m) utreddes lastfördelning på åtta pålar, horisontella moment, sidomotstånd samt pålarnas utböjning. Maxlast på påltopp verifierades mot bärförmåga enligt M–N-kurva och konstruktionen bedömdes korrekt dimensionerad.",
+        skills: ["Geoteknik", "Grundläggning", "Pålgrundläggning", "Lastanalys"],
+        pdf: 'assets/Grundläggning_rapport.pdf'
+      },
+      {
+        title: "Projekt: Fuktteknisk bedömning av en takkonstruktion på en simhall",
+        desc: "Fuktteknisk analys av takkonstruktion där lufttäthet och materialval påverkar RF över tid.",
+        details: "Studien utvärderade hur lufttäthet, tätskiktens egenskaper och takkonstruktionens uppbyggnad påverkar relativ fuktighet i Lundaklimat över tre år. Genom variation av lufttäthetstal gjordes bedömningar av fuktnivåer och risk, vilka sammanställdes i slutsatser för projektering och drift.",
+        skills: ["WUFI", "Fuktanalys", "Rapportskrivning"],
+        pdf: 'assets/Takkonstruktionsimhall.pdf'
+      },
+      {
+        title: "Projekt: Modellering av Bärverk i Tekla Structures",
+        desc: "BIM-modellering av stål- och trästomme med detaljerade anslutningar och ritningsunderlag.",
+        details: "En primärbalk i stål bär ett bjälklag av betonghåldäck, och taket stöds av limträbalkar. Modellen omfattade anslutningsdetaljer och diagonalstag för stabilisering mot horisontella laster. Limträdimensionering gjordes mot spännvidd och nedböjningskrav (bl.a. snölast). Plan-, sektions- och tillverkningsritningar för primärbalk togs fram i Tekla.",
+        skills: ["Tekla Structures", "BIM", "Stål- och träkonstruktion", "Limträdimensionering", "Ritningsframtagning"],
+        pdf: 'assets/tekla_rapport.pdf'
+      },
+      {
+        title: "Projekt: Gestaltning av Flerbostadshus i Riksby Klack",
+        desc: "Gestaltning och projektering av flerbostadshus i massivträ enligt PBL, BBR och SIS.",
+        details: "Byggnaden modellerades i AutoCAD och Revit med en eller två trapphus och tre lägenheter per plan (2–4 RoK). Fokus lades på funktionella planlösningar, balkongplacering utifrån solstudier, samt bottenvåning med möjlig verksamhet och gemensamma utrymmen. Tekniska utrymmen (fläktrum, undercentral, elrum) placerades strategiskt; parkering löstes med gäst-/HKP-platser och närliggande p-hus. Leverabler: ritningar/sektioner i PDF och beskrivning av idé och hållbarhetsfokus.",
+        skills: ["Revit", "AutoCAD", "Arkitektonisk gestaltning", "Massivträ",  "Stadsbyggnad"],
+        pdf: 'assets/samhälls-och-bostadsplanering.pdf'
+      },
+    ];
+
+    function renderWork(){
+      const grid = $('#work-grid');
+      if(!grid || grid.dataset.rendered) return; // render once
+      grid.innerHTML = projects.map((p,i) => `
+        <article class=\"card\" data-index=\"${i}\" tabindex=\"0\" aria-expanded=\"false\">
+          <div class=\"expander\">
+            <h3>${p.title}</h3>
+            <span class=\"chev\" aria-hidden=\"true\">▾</span>
+          </div>
+          <p>${p.desc}</p>
+          <div class=\"details\" id=\"details-${i}\"><p>${p.details || ''}</p></div>
+          <div class=\"chips\">${p.skills.map(s=>`<span class=\"chip\">${s}</span>`).join('')}</div>
+          <div class=\"actions\">
+            <span></span>
+            <a class=\"link\" href=\"${p.pdf}\" target=\"_blank\" rel=\"noopener noreferrer\">Open PDF</a>
+          </div>
+        </article>
+      `).join('');
+      grid.dataset.rendered = 'true';
+
+      // expand/collapse handling
+      const cards = $$('.card', grid);
+      const toggle = (card)=>{
+        const details = $('.details', card);
+        const expanded = card.classList.toggle('expanded');
+        card.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        if(expanded){
+          details.style.maxHeight = details.scrollHeight + 'px';
+        } else {
+          details.style.maxHeight = 0;
+        }
+      };
+      cards.forEach(card=>{
+        card.addEventListener('click', (e)=>{
+          // avoid toggling when clicking the PDF link
+          if(e.target.closest('a')) return;
+          toggle(card);
+        });
+        card.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); toggle(card); } });
+      });
+
+      // keep heights correct on resize
+      window.addEventListener('resize', ()=>{
+        $$('.card.expanded .details', grid).forEach(d=>{ d.style.maxHeight = d.scrollHeight + 'px'; });
+      });
+    }
+  </script>
+</body>
+</html>
